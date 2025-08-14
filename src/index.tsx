@@ -1,19 +1,18 @@
-import React from "react";
-
+import { ElementType, ComponentPropsWithoutRef, CSSProperties } from "react";
 import css from "./styles.css";
 
-interface SkeletonLoaderProps {
-  width?;
-  height?;
-  background?;
-  radius?;
+type SkeletonLoaderProps<T extends ElementType> = {
+  width?: string;
+  height?: string;
+  background?: string;
+  radius?: string;
   circle?: boolean;
   block?: boolean;
-  style?: React.CSSProperties;
-  as?: keyof JSX.IntrinsicElements
-}
+  style?: CSSProperties;
+  as?: T;
+} & Omit<ComponentPropsWithoutRef<T>, keyof any>; // allow other props for Tag
 
-function SkeletonLoader({
+export function SkeletonLoader<T extends ElementType = "div">({
   width = "100%",
   height = "1em",
   background = "#E9ECEF",
@@ -21,8 +20,11 @@ function SkeletonLoader({
   circle = false,
   block = true,
   style = {},
-  as: Tag = "div",
-}: SkeletonLoaderProps) {
+  as,
+  ...restProps
+}: SkeletonLoaderProps<T>) {
+  const Tag = as || "div";
+
   return (
     <Tag
       className={css.skeleton}
@@ -34,10 +36,9 @@ function SkeletonLoader({
         display: block ? "block" : "inline-block",
         ...style,
       }}
+      {...restProps}
     >
       &zwnj;
     </Tag>
   );
 }
-
-export default SkeletonLoader;
